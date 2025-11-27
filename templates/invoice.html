@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice - {{ resident.full_name }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap & Fonts -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+  <style>
+    :root {
+      --primary-color: #003f8c;
+      --secondary-color: #ffc107;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding-top: 60px;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      height: 60px;
+      z-index: 1050;
+    }
+    .navbar-brand img { height: 40px; }
+    .username { font-weight: 600; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 230px;
+      height: calc(100% - 60px);
+      background-color: var(--primary-color);
+      padding-top: 20px;
+      transition: transform 0.3s ease;
+      z-index: 1040;
+    }
+    .sidebar a {
+      display: block;
+      color: #fff;
+      padding: 12px 20px;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #0052b8;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    /* Main content */
+    .main-content {
+      margin-left: 230px;
+      padding: 30px;
+      transition: margin-left 0.3s ease;
+    }
+
+    /* Invoice Box */
+    .invoice-box {
+      border: 1px solid #ccc;
+      padding: 30px;
+      max-width: 800px;
+      margin: auto;
+      background-color: #fff;
+    }
+    .invoice-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .invoice-header h2 {
+      margin-bottom: 5px;
+    }
+    .invoice-section {
+      margin-bottom: 20px;
+    }
+    .table td, .table th {
+      vertical-align: middle;
+    }
+    .terms {
+      font-size: 13px;
+      color: #555;
+    }
+    .action-btns {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    /* Print */
+    @media print {
+      .navbar, .sidebar, .action-btns { display: none !important; }
+    }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.active { transform: translateX(0); }
+      .main-content { margin-left: 0; padding-top: 80px; }
+    }
+    @media (max-width: 768px) {
+      .main-content { padding: 80px 15px 30px; }
+      .navbar .username { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg fixed-top px-3">
+    <button class="btn btn-outline-primary d-lg-none me-2" id="menu-toggle">
+      <i class="bi bi-list"></i>
+    </button>
+    <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+    </a>
+    <span class="ms-auto fw-semibold username">👤 {{ user.name }}</span>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <a href="{{ url_for('dashboard') }}"><i class="bi bi-house"></i> Dashboard</a>
+    <a href="{{ url_for('new_admission') }}"><i class="bi bi-pencil-square"></i> New Admission</a>
+    <a href="{{ url_for('show_booking_bed') }}" class="active"><i class="bi bi-calendar-check"></i> Booking Beds</a>
+    <a href="{{ url_for('residents') }}"><i class="bi bi-search"></i> Search Residents</a>
+    <a href="{{ url_for('floor_blocks') }}"><i class="bi bi-building"></i> Floors & Blocks</a>
+    <a href="{{ url_for('bed_assignment') }}"><i class="fa fa-bed"></i> Manage Beds</a>
+    <a href="{{ url_for('profile') }}"><i class="bi bi-person-circle"></i> Profile</a>
+    <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="invoice-box">
+      <div class="invoice-header">
+        <h2>{{ pg_name }}</h2>
+        <p>{{ pg_address }}<br>📞 {{ pg_mobile }}</p>
+        <hr>
+        <h4>🧾 Booking Invoice</h4>
+      </div>
+
+      <!-- Invoice Meta -->
+      <div class="invoice-section row">
+        <div class="col-sm-6">
+          <strong>Invoice No:</strong> {{ invoice_no }}<br>
+          <strong>Date:</strong> {{ date }}
+        </div>
+        <div class="col-sm-6 text-end">
+          <strong>Valid From:</strong> {{ valid_from }}<br>
+          <strong>Valid To:</strong> {{ valid_to }}
+        </div>
+      </div>
+
+      <!-- Resident Info -->
+      <div class="invoice-section">
+        <h5>👤 Resident Information</h5>
+        <table class="table table-bordered">
+          <tr><th>Full Name</th><td>{{ resident.full_name }}</td></tr>
+          <tr><th>Aadhar No</th><td>{{ resident.aadhar_number }}</td></tr>
+          <tr><th>Mobile</th><td>{{ resident.mobile_number }}</td></tr>
+          <tr><th>Guardian Name</th><td>{{ resident.guardian_name or 'N/A' }}</td></tr>
+          <tr><th>Guardian Mobile</th><td>{{ resident.guardian_mobile or 'N/A' }}</td></tr>
+        </table>
+      </div>
+
+      <!-- Bed Info -->
+      <div class="invoice-section">
+        <h5>🏠 Bed Assignment</h5>
+        <table class="table table-bordered">
+          <tr>
+            <th>Floor No</th><td>{{ resident.floor_no }}</td>
+            <th>Block No</th><td>{{ resident.block_no }}</td>
+          </tr>
+          <tr>
+            <th>Bed No</th><td colspan="3">{{ resident.bed_no }}</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Payment Info -->
+      <div class="invoice-section">
+        <h5>💰 Payment Details</h5>
+        <table class="table table-bordered">
+          <tr><th>Security Deposit</th><td>₹ {{ '%.2f'|format(deposit) }}</td></tr>
+          <tr><th>Monthly Rent</th><td>₹ {{ '%.2f'|format(rent) }}</td></tr>
+        </table>
+      </div>
+
+      <!-- Terms -->
+      <div class="invoice-section terms">
+        <h6>📌 Terms & Conditions</h6>
+        <ul>
+          <li>Security deposit is refundable only after proper notice and no dues.</li>
+          <li>Rent is valid for 30 days from the booking date.</li>
+          <li>Resident must follow PG rules and regulations.</li>
+        </ul>
+      </div>
+
+      <!-- Buttons -->
+      <div class="action-btns">
+        <button onclick="window.print()" class="btn btn-primary me-3">🖨️ Print Invoice</button>
+        <a href="{{ url_for('show_booking_bed') }}" class="btn btn-success">🔙 Back to Booking Page</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Toggle Script -->
+  <script>
+    document.getElementById("menu-toggle").addEventListener("click", function() {
+      document.getElementById("sidebar").classList.toggle("active");
+    });
+  </script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

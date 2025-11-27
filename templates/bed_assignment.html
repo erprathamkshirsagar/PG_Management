@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bed Assignment | PG System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+  <style>
+    :root {
+      --primary-color: #003f8c;
+      --secondary-color: #ffc107;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      height: 60px;
+      z-index: 1050;
+    }
+    .navbar-brand img { height: 40px; }
+    .username { font-weight: 600; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 230px;
+      height: calc(100% - 60px);
+      background-color: var(--primary-color);
+      padding-top: 20px;
+      transition: transform 0.3s ease;
+      z-index: 1040;
+    }
+    .sidebar a {
+      display: block;
+      color: #fff;
+      padding: 12px 20px;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #0052b8;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    /* Main content */
+    .main-content {
+      margin-left: 230px;
+      padding: 80px 30px 30px;
+      transition: margin-left 0.3s ease;
+    }
+
+    h2 { font-weight: 600; color: var(--primary-color); margin-bottom: 30px; }
+    h4 { font-weight: 500; color: var(--primary-color); }
+
+    .block-card {
+      background-color: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .bed-pill {
+      display: inline-block;
+      padding: 6px 12px;
+      margin: 5px;
+      border-radius: 20px;
+      color: #fff;
+      font-weight: 500;
+    }
+    .bed-available { background-color: green; }
+    .bed-booked { background-color: red; }
+
+    .bed-actions a { color: #fff; margin-left: 8px; }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.active { transform: translateX(0); }
+      .main-content { margin-left: 0; padding-top: 80px; }
+    }
+
+    @media (max-width: 768px) {
+      .main-content { padding: 80px 15px 30px; }
+      .navbar .username { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg fixed-top px-3">
+  <button class="btn btn-outline-primary d-lg-none me-2" id="menu-toggle">
+    <i class="bi bi-list"></i>
+  </button>
+  <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+  </a>
+  <span class="ms-auto fw-semibold username">👤 {{ user.name }}</span>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <a href="{{ url_for('dashboard') }}"><i class="bi bi-house"></i> Dashboard</a>
+  <a href="{{ url_for('new_admission') }}"><i class="bi bi-pencil-square"></i> New Admission</a>
+  <a href="{{ url_for('show_booking_bed') }}"><i class="bi bi-calendar-check"></i> Booking Beds</a>
+  <a href="{{ url_for('residents') }}"><i class="bi bi-search"></i> Search Residents</a>
+  <a href="{{ url_for('floor_blocks') }}"><i class="bi bi-building"></i> Floors & Blocks</a>
+  <a href="{{ url_for('bed_assignment') }}" class="active"><i class="fa fa-bed"></i> Manage Beds</a>
+  <a href="{{ url_for('profile') }}"><i class="bi bi-person-circle"></i> Profile</a>
+  <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="container">
+    <h2><i class="bi bi-bed"></i> Bed Assignment</h2>
+
+    {% for floor_data in floors %}
+      <h4 class="mb-3">🏢 Floor {{ floor_data.floor.floor_no }}</h4>
+
+      {% for block in floor_data.blocks %}
+        <div class="block-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>🧱 {{ block.block_no }}</strong>
+            <a href="{{ url_for('add_bed', block_id=block.id) }}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-plus-circle"></i> Add Bed
+            </a>
+          </div>
+
+          <div>
+            {% for bed in block.beds %}
+              <span class="bed-pill {% if bed.status == 'Available' %}bed-available{% else %}bed-booked{% endif %}">
+                {{ bed.bed_no }} - {{ bed.status }}
+                <span class="bed-actions">
+                  <a href="{{ url_for('delete_bed', bed_id=bed.id, block_id=block.id) }}" title="Delete">&#128465;</a>
+                </span>
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div aria-live="polite" aria-atomic="true" class="position-relative">
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="toast align-items-center text-white bg-{{ 'danger' if category=='danger' else 'success' }} border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+            <div class="d-flex">
+              <div class="toast-body">{{ message }}</div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Show toasts
+  document.querySelectorAll('.toast').forEach(toastEl => new bootstrap.Toast(toastEl).show());
+
+  // Sidebar toggle
+  document.getElementById("menu-toggle").addEventListener("click", function() {
+    document.getElementById("sidebar").classList.toggle("active");
+  });
+
+  // Restore scroll position
+  const scrollPos = localStorage.getItem("scrollPos");
+  if (scrollPos) {
+    window.scrollTo(0, parseInt(scrollPos));
+    localStorage.removeItem("scrollPos");
+  }
+});
+
+// Save scroll position before leaving
+window.addEventListener("beforeunload", function () {
+  localStorage.setItem("scrollPos", window.scrollY);
+});
+</script>
+
+</body>
+</html>

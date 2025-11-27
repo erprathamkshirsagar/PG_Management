@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bed Booking | PG System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap & Fonts -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+  <style>
+    :root {
+      --primary-color: #003f8c;
+      --secondary-color: #ffc107;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding-top: 60px;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      height: 60px;
+      z-index: 1200;
+    }
+    .navbar-brand img { height: 40px; }
+    .username { font-weight: 600; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 230px;
+      height: calc(100% - 60px);
+      background-color: var(--primary-color);
+      padding-top: 20px;
+      transition: transform 0.3s ease-in-out;
+      overflow-y: auto;
+      z-index: 1100;
+    }
+    .sidebar a {
+      display: block;
+      color: #fff;
+      padding: 12px 20px;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .sidebar a i { margin-right: 10px; }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #0052b8;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 230px;
+      padding: 30px;
+      transition: margin-left 0.3s ease;
+    }
+
+    @media (max-width: 991px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.active { transform: translateX(0); }
+      .main-content { margin-left: 0; padding-top: 80px; }
+    }
+
+    @media (max-width: 768px) {
+      .main-content { padding: 80px 15px 30px; }
+      .username { display: none; }
+    }
+
+    h2, h3 {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    /* Bed Styles */
+    .bed {
+      width: 120px;
+      height: 90px;
+      font-weight: bold;
+      color: white;
+      margin: 6px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 10px;
+      font-size: 14px;
+      transition: transform 0.2s ease-in-out;
+      position: relative;
+    }
+    .bed:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Bed Status Colors */
+    .green { background-color: #28a745; }   /* Available */
+    .red { background-color: #dc3545; }     /* Booked */
+    .yellow { background-color: #ffc107; }  /* Rent Due */
+    .pink { background-color: #e83e8c; }    /* Rent Overdue */
+
+    /* Block Card */
+    .block {
+      background-color: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    hr { border-top: 2px solid #ccc; }
+
+    .bed-buttons button {
+      font-size: 12px;
+      padding: 4px 6px;
+    }
+
+    a.bed-link {
+      color: white;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg fixed-top px-3">
+  <!-- Mobile Menu Toggle -->
+  <button class="btn btn-outline-primary d-lg-none me-2" id="menu-toggle">
+    <i class="bi bi-list fs-4"></i>
+  </button>
+
+  <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+  </a>
+
+  <span class="ms-auto username">👤 {{ user.name }}</span>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <a href="{{ url_for('dashboard') }}"><i class="bi bi-house"></i> Dashboard</a>
+  <a href="{{ url_for('new_admission') }}"><i class="bi bi-pencil-square"></i> New Admission</a>
+  <a href="{{ url_for('show_booking_bed') }}" class="active"><i class="bi bi-calendar-check"></i> Booking Beds</a>
+  <a href="{{ url_for('residents') }}"><i class="bi bi-search"></i> Search Residents</a>
+  <a href="{{ url_for('floor_blocks') }}"><i class="bi bi-building"></i> Floors & Blocks</a>
+  <a href="{{ url_for('bed_assignment') }}"><i class="fa fa-bed"></i> Manage Beds</a>
+  <a href="{{ url_for('profile') }}"><i class="bi bi-person-circle"></i> Profile</a>
+  <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="container">
+    <h2 class="text-center mb-4">🛏️ Bed Booking Overview</h2>
+
+    {% for level in layout %}
+      <!-- Floor Section -->
+      <h3>🏢 Floor {{ level.floor.floor_no }}</h3>
+
+      {% for block in level.blocks %}
+        <div class="block mb-4">
+          <h5 class="mb-3">Block {{ block.block_no }}</h5>
+
+          <div class="beds-container d-flex flex-wrap gap-2">
+            {% for bed in block.beds %}
+              <div class="bed {{ bed.color }}">
+
+                {% if bed.status == 'Booked' %}
+                  <!-- Booked Bed -->
+                  <div class="bed-link"
+                       onclick="showResidentInfo('{{ bed.bed_no }}', '{{ bed.resident_name }}', '{{ bed.resident_mobile }}', '{{ bed.resident_aadhar }}')">
+                    {{ bed.bed_no }}<br>{{ bed.status }}
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="bed-buttons mt-2 d-flex flex-column gap-1 w-100">
+                    {% if bed.color in ['yellow', 'pink'] %}
+                      <form method="GET" action="{{ url_for('repay_rent', bed_id=bed.id) }}">
+                        <button type="submit" class="btn btn-warning btn-sm w-100">Repay Rent</button>
+                      </form>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('release_bed', bed_id=bed.id) }}" 
+                          onsubmit="return confirm('Release this bed?');">
+                      <button type="submit" class="btn btn-danger btn-sm w-100">Release</button>
+                    </form>
+                  </div>
+
+                {% else %}
+                  <!-- Available Bed -->
+                  <a href="{{ url_for('book_bed', bed_id=bed.id) }}" class="bed-link">
+                    {{ bed.bed_no }}<br>{{ bed.status }}
+                  </a>
+                {% endif %}
+
+              </div>
+            {% endfor %}
+          </div>
+
+        </div>
+      {% endfor %}
+
+      <hr>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Resident Info Popup -->
+<script>
+  function showResidentInfo(bedNo, name, mobile, aadhar) {
+    alert(`🛏️ Bed ${bedNo}\n👤 Name: ${name}\n📱 Mobile: ${mobile}\n🆔 Aadhar: ${aadhar}`);
+  }
+
+  // Sidebar toggle (mobile)
+  document.getElementById("menu-toggle").addEventListener("click", function() {
+    document.getElementById("sidebar").classList.toggle("active");
+  });
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

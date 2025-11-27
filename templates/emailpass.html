@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Email & Password | PG System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #003f8c;
+      --secondary-color: #ffc107;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa;
+    }
+
+    .navbar {
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      height: 60px;
+      z-index: 1050;
+    }
+
+    .navbar-brand img { height: 40px; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 230px;
+      height: calc(100% - 60px);
+      background-color: var(--primary-color);
+      padding-top: 20px;
+      transition: transform 0.3s ease;
+      z-index: 1040;
+    }
+    .sidebar a {
+      display: block;
+      color: #fff;
+      padding: 12px 20px;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #0052b8;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 230px;
+      padding: 80px 30px 30px;
+      transition: margin-left 0.3s ease;
+    }
+
+    .form-container {
+      background-color: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      max-width: 600px;
+      margin: auto;
+    }
+
+    h2 {
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .edit-btn {
+      cursor: pointer;
+      color: var(--primary-color);
+      margin-left: 8px;
+    }
+
+    .form-control[readonly] {
+      background-color: #f8f9fa;
+      border: none;
+      box-shadow: none;
+      padding-left: 0;
+      font-weight: 500;
+      cursor: default;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.active {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 80px 15px 30px;
+      }
+      .navbar .username {
+        display: none; /* hide username in mobile */
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg fixed-top px-3">
+  <button class="btn btn-outline-primary d-lg-none me-2" id="menu-toggle">
+    <i class="bi bi-list"></i>
+  </button>
+  <a class="navbar-brand" href="#">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+  </a>
+  <span class="ms-auto fw-semibold username">👤 {{ user.name }}</span>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <a href="{{ url_for('dashboard') }}"><i class="bi bi-house"></i> Dashboard</a>
+  <a href="{{ url_for('new_admission') }}"><i class="bi bi-pencil-square"></i> New Admission</a>
+  <a href="{{ url_for('show_booking_bed') }}"><i class="bi bi-calendar-check"></i> Booking Beds</a>
+  <a href="{{ url_for('residents') }}"><i class="bi bi-search"></i> Search Residents</a>
+  <a href="{{ url_for('floor_blocks') }}"><i class="bi bi-building"></i> Floors & Blocks</a>
+  <a href="{{ url_for('bed_assignment') }}"><i class="bi bi-bed"></i> Manage Beds</a>
+  <a href="{{ url_for('emailpass', pg_id=pg_id) }}" class="active"><i class="bi bi-envelope"></i> Email & Password</a>
+  <a href="{{ url_for('profile') }}"><i class="bi bi-person-circle"></i> Profile</a>
+  <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="form-container">
+    <h2>Email & Password</h2>
+    <form method="POST" action="{{ url_for('save_pg_email', pg_id=pg_id) }}">
+      <!-- Email -->
+      <div class="mb-3 d-flex align-items-center">
+        <input type="email" name="sender_email" 
+              class="form-control" 
+              value="{{ pg.email }}" 
+              placeholder="Enter sender email"
+              {% if pg.email %}readonly{% endif %}>
+        <i class="bi bi-pencil-square edit-btn ms-2" onclick="enableEdit(this, 'email')"></i>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3 d-flex align-items-center">
+        <input type="password" name="sender_password" 
+              class="form-control" 
+              value="{{ pg.password }}" 
+              placeholder="Enter app password"
+              {% if pg.password %}readonly{% endif %}>
+        <i class="bi bi-pencil-square edit-btn ms-2" onclick="enableEdit(this, 'password')"></i>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">Save</button>
+    </form>
+  </div>
+</div>
+
+<!-- JS -->
+<script>
+function enableEdit(icon, type) {
+    const input = icon.previousElementSibling;
+    input.removeAttribute('readonly');
+    if(type === 'password') input.type = 'text';
+    input.focus();
+}
+
+document.getElementById("menu-toggle").addEventListener("click", function() {
+  document.getElementById("sidebar").classList.toggle("active");
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

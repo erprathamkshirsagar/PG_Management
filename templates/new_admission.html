@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>New Admission | PG System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #003f8c;
+      --secondary-color: #ffc107;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+    }
+    /* Navbar */
+    .navbar {
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      height: 60px;
+      z-index: 1050;
+    }
+    .navbar-brand img { height: 40px; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 230px;
+      height: calc(100% - 60px);
+      background-color: var(--primary-color);
+      padding-top: 20px;
+      transition: transform 0.3s ease;
+      z-index: 1040;
+    }
+    .sidebar a {
+      display: block;
+      color: #fff;
+      padding: 12px 20px;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: #0052b8;
+      border-left: 4px solid var(--secondary-color);
+    }
+    .sidebar a i { margin-right: 10px; }
+
+    /* Main */
+    .main-content {
+      margin-left: 230px;
+      padding: 80px 30px 30px;
+    }
+    .form-container {
+      max-width: 800px;
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    h2 {
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    label { font-weight: 500; margin-top: 12px; }
+
+    /* Mobile */
+    @media (max-width: 991px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.active {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+        padding-top: 80px;
+      }
+    }
+    @media (max-width: 768px) {
+      .main-content { padding: 80px 15px 30px; }
+      .navbar .username { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg fixed-top px-3">
+  <!-- Mobile menu toggle -->
+  <button class="btn btn-outline-primary d-lg-none me-2" id="menu-toggle">
+    <i class="bi bi-list"></i>
+  </button>
+  <a class="navbar-brand" href="#">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+  </a>
+  <span class="ms-auto fw-semibold username">👤 {{ user.name }}</span>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <a href="{{ url_for('dashboard') }}"><i class="bi bi-house"></i> Dashboard</a>
+  <a href="{{ url_for('new_admission') }}" class="active"><i class="bi bi-pencil-square"></i> New Admission</a>
+  <a href="{{ url_for('show_booking_bed') }}"><i class="bi bi-calendar-check"></i> Booking Beds</a>
+  <a href="{{ url_for('residents') }}"><i class="bi bi-search"></i> Search Residents</a>
+  <a href="{{ url_for('floor_blocks') }}"><i class="bi bi-building"></i> Floors & Blocks</a>
+  <a href="{{ url_for('bed_assignment') }}"><i class="fa fa-bed"></i> Manage Beds</a>
+  <a href="{{ url_for('profile') }}"><i class="bi bi-person-circle"></i> Profile</a>
+  <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="container form-container">
+
+    <h2>New Admission Form</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category=='danger' else category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Form -->
+    <form method="POST" id="admissionForm" class="needs-validation" novalidate>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label>Full Name</label>
+          <input name="full_name" class="form-control" required pattern="^[A-Za-z\s]+$">
+          <div class="invalid-feedback">Full name must only contain letters and spaces.</div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label>Aadhar Number</label>
+          <input name="aadhar_number" class="form-control" required pattern="\d{12}">
+          <div class="invalid-feedback">Aadhar must be exactly 12 digits.</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label>Hometown Address</label>
+        <input name="hometown_address" class="form-control" required>
+        <div class="invalid-feedback">Please enter your hometown address.</div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label>Mobile Number</label>
+          <input name="mobile_number" class="form-control" required pattern="\d{10}">
+          <div class="invalid-feedback">Mobile number must be exactly 10 digits.</div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label>Age</label>
+          <input name="age" type="number" class="form-control" min="1" max="70" required>
+          <div class="invalid-feedback">Age must be numeric and below 70.</div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label>Gender</label>
+          <select name="gender" class="form-select" required>
+            <option value="" selected disabled>-- Select --</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+          <div class="invalid-feedback">Please select your gender.</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label>Guardian Name</label>
+        <input name="guardian_name" class="form-control" required pattern="^[A-Za-z\s]+$">
+        <div class="invalid-feedback">Guardian name must only contain letters and spaces.</div>
+      </div>
+
+      <div class="mb-3">
+        <label>Guardian Mobile</label>
+        <input name="guardian_mobile" class="form-control" required pattern="\d{10}">
+        <div class="invalid-feedback">Guardian mobile must be exactly 10 digits.</div>
+      </div>
+
+      <div class="mb-3">
+        <label>Company/College Name</label>
+        <input name="company_college_name" class="form-control" required>
+        <div class="invalid-feedback">Please enter your company or college name.</div>
+      </div>
+
+      <div class="mb-3">
+        <label>Email</label>
+        <input name="email" type="email" class="form-control" required>
+        <div class="invalid-feedback">Please enter a valid email address.</div>
+      </div>
+
+      <label class="mt-3">Owns Vehicle?</label><br>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="vehicle_owned" value="yes" id="vehicleYes" required>
+        <label class="form-check-label" for="vehicleYes">Yes</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="vehicle_owned" value="no" id="vehicleNo">
+        <label class="form-check-label" for="vehicleNo">No</label>
+      </div>
+      <div class="invalid-feedback d-block">Please select if you own a vehicle.</div>
+
+      <div id="vehicle_number_section" class="mt-3" style="display:none;">
+        <label>Vehicle Number</label>
+        <input name="vehicle_number" id="vehicle_number" class="form-control" pattern="[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}">
+        <div class="invalid-feedback">Vehicle number must be like MH12AB1234.</div>
+      </div>
+
+      <div class="d-grid mt-4">
+        <button type="submit" class="btn btn-primary">Submit Admission</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script>
+  const form = document.getElementById('admissionForm');
+  const vehicleYes = document.getElementById("vehicleYes");
+  const vehicleNo = document.getElementById("vehicleNo");
+  const vehicleSection = document.getElementById("vehicle_number_section");
+  const vehicleNumberInput = document.getElementById("vehicle_number");
+
+  function toggleVehicle() {
+    if (vehicleYes.checked) {
+      vehicleSection.style.display = "block";
+      vehicleNumberInput.setAttribute("required", "true");
+    } else {
+      vehicleSection.style.display = "none";
+      vehicleNumberInput.removeAttribute("required");
+      vehicleNumberInput.value = "";
+    }
+  }
+  vehicleYes.addEventListener("change", toggleVehicle);
+  vehicleNo.addEventListener("change", toggleVehicle);
+
+  // Form validation
+  form.addEventListener('submit', function(event){
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    form.classList.add('was-validated');
+  });
+
+  // Sidebar toggle
+  document.getElementById("menu-toggle").addEventListener("click", function() {
+    document.getElementById("sidebar").classList.toggle("active");
+  });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<html>
+<head>
+    <title>Bed Details</title>
+</head>
+<body>
+    <h2>Bed {{ bed.bed_no }} - Details</h2>
+    <p><strong>Resident Name:</strong> {{ resident.full_name }}</p>
+    <p><strong>Mobile Number:</strong> {{ resident.mobile_number }}</p>
+    <p><strong>Guardian:</strong> {{ resident.guardian_name }} ({{ resident.guardian_mobile }})</p>
+    <p><strong>Rent Paid Date:</strong> {{ resident.rent_paid_date }}</p>
+    <p><strong>Next Due:</strong> {{ resident.rent_due }}</p>
+    <br>
+    <a href="{{ url_for('show_booking_bed') }}">Back</a>
+</body>
+</html>

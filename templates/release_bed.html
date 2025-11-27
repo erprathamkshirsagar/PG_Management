@@ -1,0 +1,21 @@
+<!-- templates/release_bed.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Release Bed</title>
+</head>
+<body>
+    <h2>Release Bed {{ bed.bed_no }}</h2>
+    <form method="POST">
+        <label>Refund Amount:</label>
+        <input type="number" name="refund_amount" step="0.01" required><br><br>
+
+        <label>Refund Remark (optional):</label><br>
+        <textarea name="remark"></textarea><br><br>
+
+        <input type="submit" value="Release Bed">
+    </form>
+    <br>
+    <a href="{{ url_for('show_booking_bed') }}">Back to Bed Layout</a>
+</body>
+</html>

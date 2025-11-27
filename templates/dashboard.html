@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | PG System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap & Fonts -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+  <style>
+    :root {
+  --primary-color: #003f8c;
+  --secondary-color: #ffc107;
+}
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+  }
+
+  /* Navbar */
+  .navbar {
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: 60px;
+    z-index: 1200;
+  }
+  .navbar-brand img {
+    height: 40px;
+  }
+  .username {
+    font-weight: 600;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 230px;
+    height: calc(100% - 60px);
+    background-color: var(--primary-color);
+    padding-top: 20px;
+    transition: transform 0.3s ease-in-out;
+    overflow-y: auto;
+    z-index: 1100;
+  }
+  .sidebar a {
+    display: block;
+    color: #fff;
+    padding: 12px 20px;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .sidebar a i {
+    margin-right: 10px;
+  }
+  .sidebar a:hover,
+  .sidebar a.active {
+    background-color: #0052b8;
+    border-left: 4px solid var(--secondary-color);
+  }
+
+  /* Main Content (default desktop view) */
+  .main-content {
+    margin-left: 230px;   /* keeps space for sidebar */
+    padding: 80px 30px 30px;
+  }
+
+  /* Mobile & Tablet (< 992px) → sidebar overlays, content full width */
+  @media (max-width: 991px) {
+    .sidebar {
+      transform: translateX(-100%);
+      position: fixed;
+    }
+    .sidebar.active {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;     /* full width */
+      padding-top: 80px;
+    }
+  }
+
+  /* Small Screens (< 768px) → tighter spacing, hide username */
+  @media (max-width: 768px) {
+    .main-content {
+      padding: 80px 15px 30px;
+    }
+    .username {
+      display: none;
+    }
+  }
+
+  /* Cards */
+  .card {
+    border-radius: 12px;
+  }
+
+  /* Headings */
+  h2 {
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 25px;
+    text-align: center;
+  }
+
+  /* Tables */
+  table th,
+  table td {
+    vertical-align: middle;
+  }
+
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg fixed-top px-3">
+  <!-- Mobile Menu Toggle -->
+  <button class="btn btn-outline-primary d-lg-none me-2" id="menu-toggle">
+    <i class="bi bi-list fs-4"></i>
+  </button>
+
+  <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+  </a>
+
+  <span class="ms-auto username">👤 {{ user.name }}</span>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <a href="{{ url_for('dashboard') }}" class="active"><i class="bi bi-house"></i> Dashboard</a>
+  <a href="{{ url_for('new_admission') }}"><i class="bi bi-pencil-square"></i> New Admission</a>
+  <a href="{{ url_for('show_booking_bed') }}"><i class="bi bi-calendar-check"></i> Booking Beds</a>
+  <a href="{{ url_for('residents') }}"><i class="bi bi-search"></i> Search Residents</a>
+  <a href="{{ url_for('floor_blocks') }}"><i class="bi bi-building"></i> Floors & Blocks</a>
+  <a href="{{ url_for('bed_assignment') }}"><i class="fa fa-bed"></i> Manage Beds</a>
+  <a href="{{ url_for('emailpass', pg_id=pg.id) }}"><i class="fa fa-envelope"></i> Email & Password</a>
+  <a href="{{ url_for('profile') }}"><i class="bi bi-person-circle"></i> Profile</a>
+  <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="container">
+    
+    <!-- Page Title -->
+    <h2 class="mb-4 text-center">
+      {% if pg %}
+        {{ pg['pg_name'] }} - Dashboard
+      {% else %}
+        Dashboard
+      {% endif %}
+    </h2>
+
+    <div class="row g-4">
+
+      <!-- Total Beds Card -->
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center">
+            <h5 class="card-title text-primary">Total Beds</h5>
+            <p class="display-6 fw-bold">{{ total_beds }}</p>
+            <p class="text-success">Available: {{ available_beds }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sharing Rooms Card -->
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <h5 class="card-title text-primary text-center">Sharing Rooms</h5>
+            <ul class="list-group list-group-flush mt-3">
+              {% for k, v in sharing_stats.items() %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ k }} Sharing Room
+                <span class="badge bg-primary rounded-pill">{{ v.available }} / {{ v.total }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clock Card -->
+      <div class="col-md-12 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center">
+            <span class="fw-bold fs-5">Current Time:</span>
+            <div id="current-time" class="fs-2 fw-bold text-primary mt-2"></div>
+          </div>
+        </div>
+      </div>
+
+    </div> <!-- row -->
+
+    <!-- Blocks Card -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <h5 class="card-title text-primary text-center">Blocks</h5>
+            <ul class="list-group list-group-flush mt-3" style="max-height: 220px; overflow-y: auto;">
+              {% for block in block_stats %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                Block {{ block.block_no }}
+                <span class="badge bg-primary rounded-pill">
+                  {{ block.available_beds }} / {{ block.total_beds }}
+                </span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- container -->
+</div> <!-- main-content -->
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Clock JS -->
+<script>
+function updateClock() {
+    const now = new Date();
+    let hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2,'0');
+    const seconds = now.getSeconds().toString().padStart(2,'0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    document.getElementById('current-time').textContent =
+      `${hours.toString().padStart(2,'0')}:${minutes}:${seconds} ${ampm}`;
+}
+
+// Sidebar toggle (mobile)
+document.getElementById("menu-toggle").addEventListener("click", function() {
+  document.getElementById("sidebar").classList.toggle("active");
+});
+
+// Initial call
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+
+</body>
+</html>
